@@ -2,6 +2,7 @@ import { redondear } from './dinero.js';
 
 export class Carrito {
   #productos = new Map(); // guardo cada producto con su id para buscarlo rapido
+  #descuento = 0; // va de 0 a 100
 
   agregarProducto(producto) {
     const existente = this.#productos.get(producto.id);
@@ -11,6 +12,13 @@ export class Carrito {
     } else {
       this.#productos.set(producto.id, { ...producto });
     }
+  }
+
+  aplicarDescuento(porcentaje) {
+    if (porcentaje < 0 || porcentaje > 100) {
+      throw new RangeError('El descuento debe estar entre 0 y 100');
+    }
+    this.#descuento = porcentaje;
   }
 
   obtenerProductos() {
@@ -26,7 +34,8 @@ export class Carrito {
     for (const producto of this.#productos.values()) {
       bruto += this.#subtotalLinea(producto);
     }
-    return redondear(bruto);
+    // y despues le quito el descuento
+    return redondear(bruto * (1 - this.#descuento / 100));
   }
 
   #subtotalLinea(producto) {
