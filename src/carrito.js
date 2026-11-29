@@ -1,11 +1,12 @@
 import { redondear } from './dinero.js';
-import { validarDescuento } from './validaciones.js';
+import { validarDescuento, validarProducto } from './validaciones.js';
 
 export class Carrito {
   #productos = new Map(); // guardo cada producto con su id para buscarlo rapido
   #descuento = 0; // va de 0 a 100
 
   agregarProducto(producto) {
+    validarProducto(producto);
     const existente = this.#productos.get(producto.id);
     // si ya estaba, solo le sumo la cantidad
     if (existente) {
