@@ -1,4 +1,5 @@
 import { redondear } from './dinero.js';
+import { validarDescuento } from './validaciones.js';
 
 export class Carrito {
   #productos = new Map(); // guardo cada producto con su id para buscarlo rapido
@@ -15,9 +16,7 @@ export class Carrito {
   }
 
   aplicarDescuento(porcentaje) {
-    if (porcentaje < 0 || porcentaje > 100) {
-      throw new RangeError('El descuento debe estar entre 0 y 100');
-    }
+    validarDescuento(porcentaje);
     this.#descuento = porcentaje;
   }
 
