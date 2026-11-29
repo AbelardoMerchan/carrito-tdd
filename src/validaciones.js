@@ -1,6 +1,9 @@
-// el descuento tiene que estar entre 0 y 100 (y ser numero de verdad, ojo con NaN)
+// funciones chiquitas para no repetir codigo
+const esNumeroFinito = (valor) => typeof valor === 'number' && Number.isFinite(valor);
+const esTextoNoVacio = (valor) => typeof valor === 'string' && valor.trim() !== '';
+
 export function validarDescuento(porcentaje) {
-  if (typeof porcentaje !== 'number' || !Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100) {
+  if (!esNumeroFinito(porcentaje) || porcentaje < 0 || porcentaje > 100) {
     throw new RangeError('El descuento debe estar entre 0 y 100');
   }
 }
@@ -12,18 +15,21 @@ export function validarCantidad(cantidad) {
   }
 }
 
-// revisa que el producto venga completo y con datos validos
-export function validarProducto(producto) {
-  if (!producto || typeof producto.id !== 'string' || producto.id.trim() === '') {
-    throw new TypeError('El id del producto es obligatorio');
-  }
-  if (typeof producto.nombre !== 'string' || producto.nombre.trim() === '') {
-    throw new TypeError('El nombre del producto es obligatorio');
-  }
-  if (typeof producto.precio !== 'number' || !Number.isFinite(producto.precio) || producto.precio < 0) {
+// precio 0 si se acepta (gratis), negativo no
+export function validarPrecio(precio) {
+  if (!esNumeroFinito(precio) || precio < 0) {
     throw new RangeError('El precio debe ser un número mayor o igual a 0');
   }
-  if (!Number.isInteger(producto.cantidad) || producto.cantidad <= 0) {
-    throw new RangeError('La cantidad debe ser un entero positivo');
+}
+
+// revisa que el producto venga completo y con datos validos
+export function validarProducto(producto) {
+  if (!producto || !esTextoNoVacio(producto.id)) {
+    throw new TypeError('El id del producto es obligatorio');
   }
+  if (!esTextoNoVacio(producto.nombre)) {
+    throw new TypeError('El nombre del producto es obligatorio');
+  }
+  validarPrecio(producto.precio);
+  validarCantidad(producto.cantidad);
 }
