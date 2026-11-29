@@ -16,13 +16,11 @@ export class Carrito {
   }
 
   actualizarCantidad(id, cantidad) {
-    const producto = this.#productos.get(id);
-    if (!producto) throw new Error('Producto no encontrado: ' + id);
-    producto.cantidad = cantidad;
+    this.#buscar(id).cantidad = cantidad;
   }
 
   eliminarProducto(id) {
-    if (!this.#productos.has(id)) throw new Error('Producto no encontrado: ' + id);
+    this.#buscar(id); // solo para que falle si el id no existe
     this.#productos.delete(id);
   }
 
@@ -36,7 +34,7 @@ export class Carrito {
   }
 
   subtotal(id) {
-    return this.#subtotalLinea(this.#productos.get(id));
+    return this.#subtotalLinea(this.#buscar(id));
   }
 
   total() {
@@ -46,6 +44,13 @@ export class Carrito {
     }
     // y despues le quito el descuento
     return redondear(bruto * (1 - this.#descuento / 100));
+  }
+
+  #buscar(id) {
+    const producto = this.#productos.get(id);
+    // si el id no existe tiro error
+    if (!producto) throw new Error('Producto no encontrado: ' + id);
+    return producto;
   }
 
   #subtotalLinea(producto) {
