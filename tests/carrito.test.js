@@ -105,3 +105,47 @@ describe('RF-03 descuento', () => {
     expect(carrito.total()).toBe(80); // sigue igual
   });
 });
+
+describe('RF-04 actualizar y eliminar', () => {
+  const crearCarrito = () => {
+    const carrito = new Carrito();
+    carrito.agregarProducto({ id: 'P1', nombre: 'Teclado', precio: 25, cantidad: 2 });
+    carrito.agregarProducto({ id: 'P2', nombre: 'Mouse', precio: 10, cantidad: 3 });
+    return carrito;
+  };
+
+  it('CP-16: actualiza la cantidad de un producto existente', () => {
+    const carrito = crearCarrito();
+    carrito.actualizarCantidad('P1', 5);
+    expect(carrito.obtenerProductos()[0].cantidad).toBe(5);
+  });
+
+  it('CP-17: actualizar la cantidad recalcula el total', () => {
+    const carrito = crearCarrito();
+    carrito.actualizarCantidad('P1', 5);
+    expect(carrito.total()).toBe(155);
+  });
+
+  it('CP-18: elimina un producto y recalcula el total', () => {
+    const carrito = crearCarrito();
+    carrito.eliminarProducto('P1');
+    expect(carrito.obtenerProductos().map((p) => p.id)).toEqual(['P2']);
+    expect(carrito.total()).toBe(30);
+  });
+
+  it('CP-19: eliminar el único producto deja el carrito vacío con total 0', () => {
+    const carrito = new Carrito();
+    carrito.agregarProducto({ id: 'P1', nombre: 'Teclado', precio: 25, cantidad: 1 });
+    carrito.eliminarProducto('P1');
+    expect(carrito.obtenerProductos()).toEqual([]);
+    expect(carrito.total()).toBe(0);
+  });
+
+  it('CP-20: rechaza actualizar un producto inexistente', () => {
+    expect(() => crearCarrito().actualizarCantidad('X', 3)).toThrow('Producto no encontrado: X');
+  });
+
+  it('CP-20: rechaza eliminar un producto inexistente', () => {
+    expect(() => crearCarrito().eliminarProducto('X')).toThrow('Producto no encontrado: X');
+  });
+});
