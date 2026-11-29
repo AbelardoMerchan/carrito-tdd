@@ -57,3 +57,51 @@ describe('RF-02 subtotal y total', () => {
     expect(carrito.total()).toBe(0.3);
   });
 });
+
+describe('RF-03 descuento', () => {
+  const crearCarrito = () => {
+    const carrito = new Carrito();
+    carrito.agregarProducto({ id: 'P1', nombre: 'Teclado', precio: 25, cantidad: 2 });
+    carrito.agregarProducto({ id: 'P2', nombre: 'Mouse', precio: 10, cantidad: 3 });
+    return carrito; // este carrito siempre suma 80 (25*2 + 10*3)
+  };
+
+  it('sin descuento el total no cambia', () => {
+    expect(crearCarrito().total()).toBe(80);
+  });
+
+  it('CP-09: aplica un descuento del 10 % sobre el total', () => {
+    const carrito = crearCarrito();
+    carrito.aplicarDescuento(10);
+    expect(carrito.total()).toBe(72);
+  });
+
+  it('CP-10: acepta descuentos decimales (12.5 %)', () => {
+    const carrito = crearCarrito();
+    carrito.aplicarDescuento(12.5);
+    expect(carrito.total()).toBe(70);
+  });
+
+  it('CP-11: descuento 0 deja el total igual', () => {
+    const carrito = crearCarrito();
+    carrito.aplicarDescuento(0);
+    expect(carrito.total()).toBe(80);
+  });
+
+  it('CP-12: descuento 100 deja el total en 0 y nunca es negativo', () => {
+    const carrito = crearCarrito();
+    carrito.aplicarDescuento(100);
+    expect(carrito.total()).toBe(0);
+    expect(carrito.total()).toBeGreaterThanOrEqual(0);
+  });
+
+  it('CP-13: rechaza un descuento negativo', () => {
+    expect(() => crearCarrito().aplicarDescuento(-1)).toThrow('El descuento debe estar entre 0 y 100');
+  });
+
+  it('CP-14: rechaza un descuento mayor a 100 y no altera el total', () => {
+    const carrito = crearCarrito();
+    expect(() => carrito.aplicarDescuento(101)).toThrow('El descuento debe estar entre 0 y 100');
+    expect(carrito.total()).toBe(80); // sigue igual
+  });
+});
