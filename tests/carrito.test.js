@@ -149,3 +149,44 @@ describe('RF-04 actualizar y eliminar', () => {
     expect(() => crearCarrito().eliminarProducto('X')).toThrow('Producto no encontrado: X');
   });
 });
+
+describe('RF-05 validaciones al agregar productos', () => {
+  // producto bueno que voy modificando en cada prueba
+  const base = { id: 'P1', nombre: 'Teclado', precio: 25, cantidad: 1 };
+
+  it.each([-1, -0.01])('CP-22: rechaza precio negativo (%s)', (precio) => {
+    expect(() => new Carrito().agregarProducto({ ...base, precio })).toThrow(
+      'El precio debe ser un número mayor o igual a 0',
+    );
+  });
+
+  it.each(['25', NaN])('CP-23: rechaza precio no numérico (%s)', (precio) => {
+    expect(() => new Carrito().agregarProducto({ ...base, precio })).toThrow(
+      'El precio debe ser un número mayor o igual a 0',
+    );
+  });
+
+  it('CP-24: acepta precio 0 (producto gratuito)', () => {
+    const carrito = new Carrito();
+    carrito.agregarProducto({ ...base, precio: 0 });
+    expect(carrito.total()).toBe(0);
+  });
+
+  it.each([0, -3, 1.5])('CP-25: rechaza cantidad inválida (%s)', (cantidad) => {
+    expect(() => new Carrito().agregarProducto({ ...base, cantidad })).toThrow(
+      'La cantidad debe ser un entero positivo',
+    );
+  });
+
+  it('CP-26: rechaza cantidad como texto', () => {
+    expect(() => new Carrito().agregarProducto({ ...base, cantidad: '2' })).toThrow(
+      'La cantidad debe ser un entero positivo',
+    );
+  });
+
+  it('CP-29: un producto rechazado no queda en el carrito', () => {
+    const carrito = new Carrito();
+    expect(() => carrito.agregarProducto({ ...base, precio: -5 })).toThrow();
+    expect(carrito.obtenerProductos()).toEqual([]);
+  });
+});
