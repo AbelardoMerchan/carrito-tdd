@@ -1,3 +1,6 @@
+// arreglo para el 0.1 + 0.2 (CP-08)
+const redondear = (valor) => Math.round((valor + Number.EPSILON) * 100) / 100;
+
 export class Carrito {
   #productos = new Map(); // guardo cada producto con su id para buscarlo rapido
 
@@ -17,7 +20,7 @@ export class Carrito {
 
   subtotal(id) {
     const producto = this.#productos.get(id);
-    return producto.precio * producto.cantidad;
+    return redondear(producto.precio * producto.cantidad);
   }
 
   total() {
@@ -25,6 +28,6 @@ export class Carrito {
     for (const producto of this.#productos.values()) {
       total += producto.precio * producto.cantidad;
     }
-    return total;
+    return redondear(total);
   }
 }
