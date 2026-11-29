@@ -1,7 +1,14 @@
-// el descuento tiene que estar entre 0 y 100
+// el descuento tiene que estar entre 0 y 100 (y ser numero de verdad, ojo con NaN)
 export function validarDescuento(porcentaje) {
-  if (porcentaje < 0 || porcentaje > 100) {
+  if (typeof porcentaje !== 'number' || !Number.isFinite(porcentaje) || porcentaje < 0 || porcentaje > 100) {
     throw new RangeError('El descuento debe estar entre 0 y 100');
+  }
+}
+
+// cantidad: entero mayor a 0
+export function validarCantidad(cantidad) {
+  if (!Number.isInteger(cantidad) || cantidad <= 0) {
+    throw new RangeError('La cantidad debe ser un entero positivo');
   }
 }
 

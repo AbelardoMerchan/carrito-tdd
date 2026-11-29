@@ -1,5 +1,5 @@
 import { redondear } from './dinero.js';
-import { validarDescuento, validarProducto } from './validaciones.js';
+import { validarCantidad, validarDescuento, validarProducto } from './validaciones.js';
 
 export class Carrito {
   #productos = new Map(); // guardo cada producto con su id para buscarlo rapido
@@ -17,6 +17,7 @@ export class Carrito {
   }
 
   actualizarCantidad(id, cantidad) {
+    validarCantidad(cantidad);
     this.#buscar(id).cantidad = cantidad;
   }
 
