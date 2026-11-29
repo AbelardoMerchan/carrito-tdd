@@ -190,3 +190,44 @@ describe('RF-05 validaciones al agregar productos', () => {
     expect(carrito.obtenerProductos()).toEqual([]);
   });
 });
+
+// pruebas que agregue despues de ver la cobertura
+describe('RF-05 ampliación de casos negativos (Fase C)', () => {
+  // producto bueno que voy modificando en cada prueba
+  const base = { id: 'P1', nombre: 'Teclado', precio: 25, cantidad: 1 };
+
+  it.each([['vacío', ''], ['solo espacios', '   '], ['ausente', undefined]])(
+    'CP-27: rechaza id %s',
+    (_caso, id) => {
+      expect(() => new Carrito().agregarProducto({ ...base, id })).toThrow(
+        'El id del producto es obligatorio',
+      );
+    },
+  );
+
+  it('CP-27: rechaza un producto nulo', () => {
+    expect(() => new Carrito().agregarProducto(null)).toThrow('El id del producto es obligatorio');
+  });
+
+  it.each([['vacío', ''], ['ausente', undefined]])('CP-28: rechaza nombre %s', (_caso, nombre) => {
+    expect(() => new Carrito().agregarProducto({ ...base, nombre })).toThrow(
+      'El nombre del producto es obligatorio',
+    );
+  });
+
+  it.each([0, -5, 2.5])('CP-21: rechaza actualizar a una cantidad inválida (%s)', (cantidad) => {
+    const carrito = new Carrito();
+    carrito.agregarProducto(base);
+    expect(() => carrito.actualizarCantidad('P1', cantidad)).toThrow(
+      'La cantidad debe ser un entero positivo',
+    );
+    expect(carrito.obtenerProductos()[0].cantidad).toBe(1);
+  });
+
+  it.each([NaN, '10', null, Infinity])('CP-15: rechaza un descuento no numérico (%s)', (valor) => {
+    const carrito = new Carrito();
+    carrito.agregarProducto(base);
+    expect(() => carrito.aplicarDescuento(valor)).toThrow('El descuento debe estar entre 0 y 100');
+    expect(carrito.total()).toBe(25);
+  });
+});
