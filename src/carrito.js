@@ -15,6 +15,17 @@ export class Carrito {
     }
   }
 
+  actualizarCantidad(id, cantidad) {
+    const producto = this.#productos.get(id);
+    if (!producto) throw new Error('Producto no encontrado: ' + id);
+    producto.cantidad = cantidad;
+  }
+
+  eliminarProducto(id) {
+    if (!this.#productos.has(id)) throw new Error('Producto no encontrado: ' + id);
+    this.#productos.delete(id);
+  }
+
   aplicarDescuento(porcentaje) {
     validarDescuento(porcentaje);
     this.#descuento = porcentaje;
